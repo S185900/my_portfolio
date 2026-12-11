@@ -1,0 +1,6 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local MySQL data (if mounted to a host folder)
+docker/mysql/data/
