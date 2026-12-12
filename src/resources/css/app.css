@@ -4,6 +4,32 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Lexend Giga', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* スムーズスクロール */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 石目・モルタル風のニュアンスを出すための補助スタイル */
+/* .bg-stone-texture {
+    background-color: #d6d4cf;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 0);
+    background-size: 24px 24px;
+    background-position: 0 0, 12px 12px;
+} */
+
+/* モルタル・石目テクスチャ背景 */
+@layer utilities {
+    .bg-stone-texture {
+        background-color: #c8c8c8;
+        background-image: var(--bg-stone-img);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 }
