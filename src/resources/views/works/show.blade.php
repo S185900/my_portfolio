@@ -21,6 +21,8 @@
         $isWebApp = true;
         // ログイン状態の確認用フラグ（本番は @auth に置き換え）
         $isLoggedIn = true;
+        // ジャンルラベル文言
+        $genreText = $isWebApp ? 'Genre: Web Apps' : 'Genre: Banners';
     @endphp
 
     <main class="mx-auto max-w-4xl px-7 pt-4 pb-20 sm:pt-5">
@@ -58,10 +60,17 @@
         {{-- 上段：左に概要テキスト、右に Genre ＋ メインビジュアル --}}
         <section class="mt-6 grid grid-cols-1 gap-7 sm:grid-cols-12 sm:items-start sm:gap-8">
             <div class="space-y-4 text-xs leading-relaxed text-neutral-700 sm:col-span-4 sm:text-[13px]">
+                {{-- スマホ表示時のみ About の上に配置 --}}
+                <div class="flex justify-end sm:hidden">
+                    <p class="text-sm tracking-wide text-neutral-700">
+                        {{ $genreText }}
+                    </p>
+                </div>
+
                 <div>
                     <h2 class="font-medium text-neutral-800">About</h2>
                     <p class="mt-0.5 break-words whitespace-pre-line text-neutral-600">
-                        〜〜〜のWEBアプリ
+                        {{ $isWebApp ? '〜〜〜のWEBアプリ' : '〜〜〜のバナー' }}
                     </p>
                 </div>
 
@@ -86,7 +95,7 @@
                     </p>
                 </div>
 
-                <div id="webapp-userflow-cta" class="{{ $isWebApp ? 'pt-2' : 'hidden pt-2' }}">
+                <div id="webapp-userflow-cta" class="{{ $isWebApp ? 'flex justify-center pt-2' : 'hidden pt-2' }}">
                     <a
                         href="#user-flow"
                         class="inline-flex items-center gap-2 bg-[#363636] px-5 py-2.5 text-xs font-medium text-white shadow-xs transition duration-200 hover:bg-[#F6FF00] hover:text-neutral-900 sm:text-sm"
@@ -98,9 +107,10 @@
             </div>
 
             <div class="sm:col-span-8">
-                <div class="mb-2 flex justify-end">
+                {{-- PC表示時のみメインビジュアルの上に配置 --}}
+                <div class="mb-2 hidden justify-end sm:flex">
                     <p id="detail-genre-label" class="text-sm tracking-wide text-neutral-700 sm:text-base">
-                        {{ $isWebApp ? 'Genre: Web Apps' : 'Genre: Banners' }}
+                        {{ $genreText }}
                     </p>
                 </div>
 
@@ -217,41 +227,41 @@
         {{-- 下段2行目（Web Apps のみ）：左に URL / GitHub、右に Tech Stack --}}
         @if ($isWebApp)
             <section class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-12 sm:gap-7">
-    <div class="min-w-0 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:col-span-4 sm:p-7">
-        <dl class="space-y-4 text-xs leading-relaxed sm:text-[13px]">
-            <div class="min-w-0">
-                <dt class="font-medium text-neutral-800">URL</dt>
-                <dd class="mt-0.5 text-neutral-600">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="block break-all [overflow-wrap:anywhere] underline decoration-neutral-400 underline-offset-2 transition hover:text-neutral-900">
-                        https:///////////////////////////////////////////////////////////////////////////////
-                    </a>
-                </dd>
-            </div>
+                <div class="min-w-0 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:col-span-4 sm:p-7">
+                    <dl class="space-y-4 text-xs leading-relaxed sm:text-[13px]">
+                        <div class="min-w-0">
+                            <dt class="font-medium text-neutral-800">URL</dt>
+                            <dd class="mt-0.5 text-neutral-600">
+                                <a href="#" target="_blank" rel="noopener noreferrer" class="block break-all [overflow-wrap:anywhere] underline decoration-neutral-400 underline-offset-2 transition hover:text-neutral-900">
+                                    https:///////////////////////////////////////////////////////////////////////////////
+                                </a>
+                            </dd>
+                        </div>
 
-            <div class="min-w-0">
-                <dt class="font-medium text-neutral-800">GitHub</dt>
-                <dd class="mt-0.5 text-neutral-600">
-                    <a href="#" target="_blank" rel="noopener noreferrer" class="block break-all [overflow-wrap:anywhere] underline decoration-neutral-400 underline-offset-2 transition hover:text-neutral-900">
-                        https:///////
-                    </a>
-                </dd>
-            </div>
-        </dl>
-    </div>
+                        <div class="min-w-0">
+                            <dt class="font-medium text-neutral-800">GitHub</dt>
+                            <dd class="mt-0.5 text-neutral-600">
+                                <a href="#" target="_blank" rel="noopener noreferrer" class="block break-all [overflow-wrap:anywhere] underline decoration-neutral-400 underline-offset-2 transition hover:text-neutral-900">
+                                    https:///////
+                                </a>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
 
-    <div class="min-w-0 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:col-span-8 sm:p-7">
-        <h2 class="text-sm font-medium text-neutral-800">Tech Stack</h2>
-        <div class="mt-3 flex flex-wrap gap-2">
-            <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                Laravel
-            </span>
-            <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                PHP
-            </span>
-            {{-- 省略：既存のタグはそのまま --}}
-        </div>
-    </div>
-</section>
+                <div class="min-w-0 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:col-span-8 sm:p-7">
+                    <h2 class="text-sm font-medium text-neutral-800">Tech Stack</h2>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
+                            Laravel
+                        </span>
+                        <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
+                            PHP
+                        </span>
+                        {{-- 省略：既存のタグはそのまま --}}
+                    </div>
+                </div>
+            </section>
         @endif
 
         {{-- Web Apps 用：User Flow セクション --}}
