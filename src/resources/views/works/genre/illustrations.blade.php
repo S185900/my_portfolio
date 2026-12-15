@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Banners | SMP</title>
+    <title>Illustrations | SMP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lexend+Giga:wght@400&family=Noto+Sans+JP:wght@400&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
-    class="bg-white text-neutral-800 antialiased selection:bg-yellow-300 selection:text-neutral-900"
+    class="bg-white text-neutral-800 antialiased selection:bg-[#F6FF00] selection:text-neutral-900"
 >
     <x-header />
     <x-drawer-menu />

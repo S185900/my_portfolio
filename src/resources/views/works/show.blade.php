@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
-    class="bg-white text-neutral-800 antialiased selection:bg-yellow-300 selection:text-neutral-900"
+    class="bg-white text-neutral-800 antialiased selection:bg-[#F6FF00] selection:text-neutral-900"
 >
     <x-header />
     <x-drawer-menu />
@@ -37,7 +37,10 @@
                 <div class="flex items-center gap-2.5 sm:-mt-1">
                     <a
                         href="#"
-                        class="inline-flex items-center gap-1.5 bg-[#363636] px-4 py-1.5 text-xs font-medium text-white transition hover:opacity-85 sm:text-sm"
+                        class="inline-flex items-center gap-1.5 border px-4 py-1.5 text-xs font-medium text-white transition"
+                        style="border-color: #0369a1; background-color: #0369a1;"
+                        onmouseover="this.style.backgroundColor='#075985'; this.style.borderColor='#075985'"
+                        onmouseout="this.style.backgroundColor='#0369a1'; this.style.borderColor='#0369a1'"
                     >
                         <span>Edit</span>
                         <span aria-hidden="true">&nearr;</span>
@@ -172,54 +175,6 @@
                     <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
                         Procreate
                     </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Figma
-                    </span>
-                    <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
-                        Procreate
-                    </span>
                 </div>
             </div>
         </section>
@@ -258,7 +213,6 @@
                         <span class="rounded-xs bg-[#8c8c8c]/25 px-3 py-1 text-xs text-neutral-800">
                             PHP
                         </span>
-                        {{-- 省略：既存のタグはそのまま --}}
                     </div>
                 </div>
             </section>
@@ -291,7 +245,7 @@
                     </div>
                 </div>
                 <div class="text-xs leading-relaxed text-neutral-700 sm:col-span-4 sm:text-[13px]">
-                    <h3 class="text-left font-medium text-neutral-800">Top</h3>
+                    <h3 class="text-left font-medium text-neutral-800">遷移画面 1</h3>
                     <p class="mt-1 break-words whitespace-pre-line text-neutral-600">〜〜〜</p>
                 </div>
             </div>
@@ -304,7 +258,7 @@
                     </div>
                 </div>
                 <div class="text-xs leading-relaxed text-neutral-700 sm:col-span-4 sm:text-[13px]">
-                    <h3 class="text-left font-medium text-neutral-800">Top</h3>
+                    <h3 class="text-left font-medium text-neutral-800">遷移画面 2</h3>
                     <p class="mt-1 break-words whitespace-pre-line text-neutral-600">〜〜〜</p>
                 </div>
             </div>

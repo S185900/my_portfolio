@@ -21,24 +21,40 @@
         <nav class="mx-auto max-w-4xl px-8 pt-12 md:px-16">
             <ul class="space-y-3 text-3xl font-bold tracking-tight sm:text-4xl">
                 <li>
-                    <button type="button" data-menu-genre="banner" class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]">
+                    <a
+                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'banners']) : '#' }}"
+                        data-menu-genre="banners"
+                        class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
+                    >
                         Banners.
-                    </button>
+                    </a>
                 </li>
                 <li>
-                    <button type="button" data-menu-genre="banner" class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]">
+                    <a
+                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'illustrations']) : '#' }}"
+                        data-menu-genre="illustrations"
+                        class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
+                    >
                         Illustrations.
-                    </button>
+                    </a>
                 </li>
                 <li>
-                    <button type="button" data-menu-genre="webapp" class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]">
+                    <a
+                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'web-apps']) : '#' }}"
+                        data-menu-genre="web-apps"
+                        class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
+                    >
                         Web Apps.
-                    </button>
+                    </a>
                 </li>
                 <li>
-                    <button type="button" data-menu-genre="others" class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]">
+                    <a
+                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'others']) : '#' }}"
+                        data-menu-genre="others"
+                        class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
+                    >
                         Others.
-                    </button>
+                    </a>
                 </li>
             </ul>
         </nav>

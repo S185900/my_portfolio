@@ -32,7 +32,7 @@
             </h1>
 
             <a
-                href="{{ route('home') }}"
+                href="{{ route('admin.works.index') }}"
                 class="inline-flex items-center gap-1.5 text-xs text-neutral-600 transition hover:text-neutral-900 sm:text-sm"
             >
                 <span aria-hidden="true">&larr;</span>

@@ -12,9 +12,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
 </head>
-<body 
+<body
     style="--bg-stone-img: url('{{ asset('images/background.jpg') }}');"
-    class="bg-stone-texture text-neutral-800 antialiased selection:bg-yellow-300 selection:text-neutral-900"
+    class="bg-stone-texture text-neutral-800 antialiased selection:bg-[#F6FF00] selection:text-neutral-900"
 >
     <x-header variant="home" />
     <x-drawer-menu />
@@ -73,21 +73,21 @@
                 <div id="genre-tabs" class="flex flex-wrap items-center gap-3 text-xs sm:flex-nowrap sm:justify-end sm:text-[16px]">
                     <button
                         type="button"
-                        data-genre="banner"
+                        data-genre="banners"
                         class="genre-tab shrink-0 cursor-pointer rounded-xs bg-[#363636] px-6 py-2.5 font-medium text-white transition"
                     >
                         Banners
                     </button>
                     <button
                         type="button"
-                        data-genre="illustration"
+                        data-genre="illustrations"
                         class="genre-tab shrink-0 cursor-pointer rounded-xs bg-[#8c8c8c]/85 px-6 py-2.5 font-medium text-white transition hover:bg-[#363636]"
                     >
                         Illustrations
                     </button>
                     <button
                         type="button"
-                        data-genre="webapp"
+                        data-genre="web-apps"
                         class="genre-tab shrink-0 cursor-pointer rounded-xs bg-[#8c8c8c]/85 px-6 py-2.5 font-medium text-white transition hover:bg-[#363636]"
                     >
                         Web Apps
@@ -102,7 +102,7 @@
                 </div>
             </div>
 
-            {{-- カード4枚グリッド（表示チェック用の仮カード） --}}
+            {{-- カード4枚グリッド（初期表示の見た目＋JSでの動的描画に対応） --}}
             <div id="works-grid" class="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-9">
                 <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
@@ -136,9 +136,6 @@
                     </div>
                 </a>
             </div>
-
-            {{-- カード4枚グリッド（JSでジャンルごとの作品＋View All Works枠を描画） --}}
-            <div id="works-grid" class="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2"></div>
         </section>
 
         {{-- About セクション --}}
@@ -188,12 +185,13 @@
 
     @php
         $worksPayload = collect($works ?? [])->map(function ($work) {
+            $imagePath = $work->thumbnail_path ?? $work->list_image_path ?? null;
             return [
                 'id' => $work->id,
                 'title' => $work->title,
                 'genre' => strtolower((string) $work->genre),
-                'image_url' => !empty($work->list_image_path)
-                    ? asset('storage/' . $work->list_image_path)
+                'image_url' => !empty($imagePath)
+                    ? asset('storage/' . $imagePath)
                     : null,
                 'show_url' => route('works.show', $work),
             ];
@@ -203,7 +201,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const allWorks = @json($worksPayload);
-            const worksIndexUrl = @json(route('works.index'));
+            const worksIndexUrl = @json(Route::has('works.index') ? route('works.index') : '#');
 
             const gridEl = document.getElementById('works-grid');
             const tabButtons = document.querySelectorAll('.genre-tab');
@@ -212,12 +210,11 @@
             const closeBtn = document.getElementById('drawer-close');
             const menuGenreButtons = document.querySelectorAll('.drawer-genre-btn');
 
-            // ジャンルごとのエイリアス（DB側の表記ゆれを吸収）
             const genreAliases = {
-                banner: ['banner', 'banners', 'バナー'],
-                illustration: ['illustration', 'illustrations', 'イラスト'],
-                webapp: ['webapp', 'webapps', 'web app', 'web apps', 'web', 'Webアプリ'],
-                others: ['others', 'other', 'その他'],
+                'banners': ['banners', 'banner', 'バナー'],
+                'illustrations': ['illustrations', 'illustration', 'イラスト'],
+                'web-apps': ['web-apps', 'webapp', 'webapps', 'web app', 'web apps', 'web', 'Webアプリ'],
+                'others': ['others', 'other', 'その他'],
             };
 
             function matchesGenre(workGenre, activeGenre) {
@@ -235,11 +232,12 @@
             }
 
             function renderCards(activeGenre) {
-                // 該当ジャンルを最大3件抽出し、4枠目は「View All Works ↗」カードにする
                 const matched = allWorks.filter((w) => matchesGenre(w.genre, activeGenre)).slice(0, 3);
 
-                // DBにまだ該当ジャンルがない場合でもレイアウトが確認できるようプレースホルダー枠を用意
+                // DBに該当ジャンルがまだない場合でも仮カードの見た目を維持して表示
+                const fallbackTitles = ['仮タイトル1', '仮タイトル2', '仮タイトル3'];
                 const slots = [];
+
                 for (let i = 0; i < 3; i++) {
                     const item = matched[i];
                     const num = String(i + 1).padStart(2, '0');
@@ -261,21 +259,24 @@
                         `);
                     } else {
                         slots.push(`
-                            <div class="block bg-white/90 shadow-xs">
-                                <div class="aspect-[16/10] w-full bg-[#d9d9d9]"></div>
-                                <div class="flex items-center justify-between px-6 py-4 text-sm text-neutral-500 sm:px-7 sm:py-5 sm:text-base">
-                                    <span>${num} / 作品${i + 1}</span>
-                                    <span class="ml-3 shrink-0 text-base text-neutral-500 sm:text-lg">&nearr;</span>
+                            <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                                <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
+                                <div class="flex items-center justify-between px-6 py-4 text-sm text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
+                                    <span class="truncate font-normal">${num} / ${fallbackTitles[i]}</span>
+                                    <span class="ml-3 shrink-0 text-base text-neutral-600 transition group-hover:translate-x-0.5 sm:text-lg">&nearr;</span>
                                 </div>
-                            </div>
+                            </a>
                         `);
                     }
                 }
 
-                // 4枚目：View All Works カード
+                const viewAllHref = worksIndexUrl !== '#'
+                    ? `${worksIndexUrl}?genre=${encodeURIComponent(activeGenre)}`
+                    : '#';
+
                 slots.push(`
-                    <a href="${escapeHtml(worksIndexUrl)}?genre=${encodeURIComponent(activeGenre)}" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-                        <div class="aspect-[16/10] w-full bg-[#d9d9d9]"></div>
+                    <a href="${escapeHtml(viewAllHref)}" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                        <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
                         <div class="flex items-center justify-between px-6 py-4 text-sm font-normal text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
                             <span>View All Works</span>
                             <span class="ml-3 shrink-0 text-base text-neutral-600 transition group-hover:translate-x-0.5 sm:text-lg">&nearr;</span>
@@ -317,16 +318,20 @@
             openBtn?.addEventListener('click', openDrawer);
             closeBtn?.addEventListener('click', closeDrawer);
 
+            // トップページ上での操作時はページ遷移せずタブ切り替え＋スクロール
             menuGenreButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', (e) => {
                     const genre = btn.dataset.menuGenre;
-                    setActiveGenre(genre);
-                    closeDrawer();
-                    document.getElementById('works-tabs')?.scrollIntoView({ behavior: 'smooth' });
+                    if (genre && document.getElementById('works-tabs')) {
+                        e.preventDefault();
+                        setActiveGenre(genre);
+                        closeDrawer();
+                        document.getElementById('works-tabs')?.scrollIntoView({ behavior: 'smooth' });
+                    }
                 });
             });
 
-            setActiveGenre('banner');
+            setActiveGenre('banners');
         });
     </script>
 </body>

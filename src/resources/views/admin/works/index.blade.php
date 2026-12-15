@@ -67,7 +67,7 @@
                 </span>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <a
                     href="{{ Route::has('home') ? route('home') : '/' }}"
                     class="inline-flex items-center gap-1.5 text-xs text-neutral-600 transition hover:text-neutral-900 sm:text-sm"
@@ -83,6 +83,16 @@
                     <span>New Work</span>
                     <span aria-hidden="true">+</span>
                 </a>
+
+                <form method="POST" action="{{ Route::has('admin.logout') ? route('admin.logout') : '#' }}">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="inline-flex cursor-pointer items-center gap-1.5 border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-neutral-700 shadow-xs transition duration-200 hover:border-neutral-800 hover:text-neutral-950 sm:text-[13px]"
+                    >
+                        <span>Logout</span>
+                    </button>
+                </form>
             </div>
         </div>
 

@@ -10,7 +10,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body
-    class="bg-white text-neutral-800 antialiased selection:bg-yellow-300 selection:text-neutral-900"
+    class="bg-white text-neutral-800 antialiased selection:bg-[#F6FF00] selection:text-neutral-900"
 >
     <x-header />
     <x-drawer-menu />

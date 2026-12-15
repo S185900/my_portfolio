@@ -86,9 +86,9 @@
                 </span>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center gap-3">
                 <a
-                    href="{{ route('home') }}"
+                    href="{{ route('admin.works.index') }}"
                     class="inline-flex items-center gap-1.5 text-xs text-neutral-600 transition hover:text-neutral-900 sm:text-sm"
                 >
                     <span aria-hidden="true">&larr;</span>
@@ -99,10 +99,20 @@
                     type="submit"
                     form="work-delete-form"
                     onclick="return confirm('この作品を削除しますか？この操作は取り消せません。');"
-                    class="inline-flex cursor-pointer items-center gap-1 border border-neutral-300 bg-white px-2.5 py-1 text-xs text-neutral-600 transition duration-200 hover:border-red-300 hover:bg-red-50/60 hover:text-red-600"
+                    class="inline-flex cursor-pointer items-center gap-1.5 border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-neutral-600 shadow-xs transition duration-200 hover:border-red-300 hover:bg-red-50/60 hover:text-red-600 sm:text-[13px]"
                 >
                     <span>Delete</span>
                 </button>
+
+                <form method="POST" action="{{ Route::has('admin.logout') ? route('admin.logout') : '#' }}">
+                    @csrf
+                    <button
+                        type="submit"
+                        class="inline-flex cursor-pointer items-center gap-1.5 border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-neutral-700 shadow-xs transition duration-200 hover:border-neutral-800 hover:text-neutral-950 sm:text-[13px]"
+                    >
+                        <span>Logout</span>
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -574,10 +584,10 @@
                         item.querySelectorAll('input[type="file"]').forEach((fileInput) => {
                             fileInput.value = '';
                         });
-                        item.querySelectorAll('[data-flow-image-label]').forEach((label) => {
-                            label.remove();
-                        });
-
+                        const imageLabel = item.querySelector('[data-flow-image-label]');
+                        if (imageLabel) {
+                            imageLabel.remove();
+                        }
                         item.classList.add('hidden');
                         syncButtonState();
                     });

@@ -44,12 +44,6 @@ Route::get('/admin/preview-edit', function () {
     return view('admin.works.edit');
 });
 
-// 仮のプレビュー用ルート（本番では削除予定）〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜〜
-Route::get('/admin/preview-edit', function () {
-    return view('admin.works.edit'); // 実際のBlade配置パスに合わせて調整
-});
-
-
 // 管理側（ログイン画面・認証処理は認証不要）
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -59,6 +53,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+        Route::get('/works', [AdminWorkController::class, 'index'])->name('works.index');
         Route::get('/works/create', [AdminWorkController::class, 'create'])->name('works.create');
         Route::post('/works', [AdminWorkController::class, 'store'])->name('works.store');
         Route::get('/works/{work}/edit', [AdminWorkController::class, 'edit'])->name('works.edit');

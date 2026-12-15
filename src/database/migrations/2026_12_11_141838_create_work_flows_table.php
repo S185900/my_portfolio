@@ -9,13 +9,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('work_flows', function (Blueprint $table) {
-            $table->id(); // bigIncrements PRIMARY KEY NOT NULL
-            $table->foreignId('work_id')->constrained('works')->cascadeOnDelete();
-            $table->string('image_path');
+            $table->id();
+            $table->foreignId('work_id')
+                ->constrained('works')
+                ->cascadeOnDelete();
             $table->string('page_title');
-            $table->text('description');
+            $table->text('description')->nullable();
+            $table->string('image_path')->nullable();
             $table->integer('sort_order')->default(0);
             $table->timestamps();
+
+            $table->index(['work_id', 'sort_order']);
         });
     }
 
