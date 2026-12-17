@@ -12,7 +12,7 @@ class AuthController extends Controller
 {
     public function showLoginForm(): View
     {
-        return view('admin.login');
+        return view('admin.auth.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -22,17 +22,19 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.works.index'));
         }
 
         return back()
-            ->withInput($request->only('email', 'remember'))
             ->withErrors([
                 'email' => 'メールアドレスまたはパスワードが正しくありません。',
-            ]);
+            ])
+            ->onlyInput('email');
     }
 
     public function logout(Request $request): RedirectResponse

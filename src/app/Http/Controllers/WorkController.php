@@ -11,6 +11,7 @@ class WorkController extends Controller
     public function index(): View
     {
         $works = Work::query()
+            ->published()
             ->orderBy('sort_order')
             ->latest('id')
             ->get();
@@ -27,28 +28,28 @@ class WorkController extends Controller
 
     public function banners(): View
     {
-        $works = $this->worksByGenre('banner');
+        $works = $this->worksByGenre('banners');
 
         return view('works.genre.banners', compact('works'));
     }
 
     public function illustrations(): View
     {
-        $works = $this->worksByGenre('illustration');
+        $works = $this->worksByGenre('illustrations');
 
         return view('works.genre.illustrations', compact('works'));
     }
 
     public function webApps(): View
     {
-        $works = $this->worksByGenre('web_app', ['flows']);
+        $works = $this->worksByGenre('web-apps', ['flows']);
 
         return view('works.genre.web-apps', compact('works'));
     }
 
     public function others(): View
     {
-        $works = $this->worksByGenre('other');
+        $works = $this->worksByGenre('others');
 
         return view('works.genre.others', compact('works'));
     }
@@ -60,7 +61,8 @@ class WorkController extends Controller
     private function worksByGenre(string $genre, array $with = []): Collection
     {
         $query = Work::query()
-            ->where('genre', $genre) // 実際のDBの値に合わせて調整
+            ->published()
+            ->where('genre', $genre)
             ->orderBy('sort_order')
             ->latest('id');
 

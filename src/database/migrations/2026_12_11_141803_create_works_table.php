@@ -15,8 +15,8 @@ return new class extends Migration
             $table->string('status')->default('draft'); // draft, published
 
             $table->string('type')->nullable();
-            $table->string('duration_start', 20)->nullable();
-            $table->string('duration_end', 20)->nullable();
+            $table->string('duration_start', 50)->nullable();
+            $table->string('duration_end', 50)->nullable();
 
             $table->text('about')->nullable();
             $table->text('point')->nullable();
@@ -25,7 +25,8 @@ return new class extends Migration
             $table->text('information_architecture')->nullable();
             $table->text('design')->nullable();
 
-            $table->json('tools')->nullable();
+            // 文字列・JSONどちらでも受け止めやすいように text にする（モデルで配列キャストしている場合は json でも可）
+            $table->text('tools')->nullable();
 
             $table->string('list_image_path')->nullable();
             $table->string('detail_image_path')->nullable();
@@ -36,7 +37,7 @@ return new class extends Migration
             // Web Apps 専用項目
             $table->string('url')->nullable();
             $table->string('github_url')->nullable();
-            $table->json('tech_stack')->nullable();
+            $table->text('tech_stack')->nullable();
 
             $table->timestamps();
 

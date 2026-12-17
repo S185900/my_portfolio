@@ -1,4 +1,4 @@
-<!-- http://localhost/admin/preview-create  仮でこれで確認 -->
+<!-- http://localhost/admin/works/create -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -17,9 +17,8 @@
     <x-drawer-menu />
 
     @php
-        // 画面確認用フラグ（true にすると Web Apps 向け項目を表示 / false で通常ジャンル向け表示）
-        $isWebApp = true;
-        // 初期表示数と最大表示数（画面確認用）
+        $selectedGenre = old('genre', 'web-apps');
+        $isWebApp = $selectedGenre === 'web-apps';
         $initialFlowCount = 3;
         $maxFlowCount = 6;
     @endphp
@@ -40,12 +39,24 @@
             </a>
         </div>
 
-        @if ($errors->any())
-            <div class="mt-6 border border-red-200 bg-red-50/70 px-4 py-3 text-xs text-red-700">
-                <p>{{ $errors->first() }}</p>
+        @if (session('status'))
+            <div class="mt-6 border border-sky-700/30 bg-sky-400/15 px-4 py-3 text-xs text-sky-900">
+                {{ session('status') }}
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="mt-6 border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-800">
+                <p class="font-medium">入力内容を確認してください（{{ $errors->count() }}件のエラー）：</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        {{-- 作品登録フォーム --}}
         <form
             id="work-create-form"
             method="POST"
@@ -72,6 +83,9 @@
                             placeholder="例：01 / 作品タイトル"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
+                        @error('title')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="min-w-0 sm:col-span-4">
@@ -83,11 +97,14 @@
                             name="genre"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
-                            <option value="web-apps" @selected(old('genre', $isWebApp ? 'web-apps' : 'banners') === 'web-apps')>Web Apps</option>
-                            <option value="banners" @selected(old('genre') === 'banners')>Banners</option>
-                            <option value="illustrations" @selected(old('genre') === 'illustrations')>Illustrations</option>
-                            <option value="others" @selected(old('genre') === 'others')>Others</option>
+                            <option value="web-apps" @selected($selectedGenre === 'web-apps')>Web Apps</option>
+                            <option value="banners" @selected($selectedGenre === 'banners')>Banners</option>
+                            <option value="illustrations" @selected($selectedGenre === 'illustrations')>Illustrations</option>
+                            <option value="others" @selected($selectedGenre === 'others')>Others</option>
                         </select>
+                        @error('genre')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -102,6 +119,9 @@
                             rows="2"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >{{ old('about') }}</textarea>
+                        @error('about')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="min-w-0">
@@ -114,6 +134,9 @@
                             rows="3"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >{{ old('point') }}</textarea>
+                        @error('point')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -127,6 +150,9 @@
                                 rows="2"
                                 class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                             >{{ old('target') }}</textarea>
+                            @error('target')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="min-w-0">
@@ -139,6 +165,9 @@
                                 rows="2"
                                 class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                             >{{ old('purpose') }}</textarea>
+                            @error('purpose')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -159,6 +188,9 @@
                         accept="image/*"
                         class="block w-full min-w-0 cursor-pointer border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-700 shadow-[0_2px_8px_rgba(0,0,0,0.04)] file:mr-4 file:border-0 file:bg-[#363636] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-sky-700 sm:text-[13px]"
                     >
+                    @error('thumbnail')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </section>
 
@@ -174,6 +206,9 @@
                         rows="6"
                         class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                     >{{ old('information_architecture') }}</textarea>
+                    @error('information_architecture')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="min-w-0 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:p-7">
@@ -186,6 +221,9 @@
                         rows="6"
                         class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                     >{{ old('design') }}</textarea>
+                    @error('design')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </section>
 
@@ -204,6 +242,9 @@
                             placeholder="例：自主制作（授業課題）"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
+                        @error('type')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="min-w-0">
@@ -218,6 +259,9 @@
                             placeholder="例：2025/11/09-2025/12/20"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
+                        @error('duration')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -234,6 +278,12 @@
                         rows="4"
                         class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                     >{{ old('tools') }}</textarea>
+                    @error('tools')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                    @error('tools.*')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </section>
 
@@ -248,11 +298,14 @@
                             <input
                                 id="url"
                                 name="url"
-                                type="url"
+                                type="text"
                                 value="{{ old('url') }}"
                                 placeholder="https://..."
                                 class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                             >
+                            @error('url')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="min-w-0">
@@ -262,11 +315,14 @@
                             <input
                                 id="github_url"
                                 name="github_url"
-                                type="url"
+                                type="text"
                                 value="{{ old('github_url') }}"
                                 placeholder="https://github.com/..."
                                 class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                             >
+                            @error('github_url')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 
@@ -283,13 +339,19 @@
                             rows="4"
                             class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >{{ old('tech_stack') }}</textarea>
+                        @error('tech_stack')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                        @error('tech_stack.*')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </section>
 
                 <section class="bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:p-7">
                     <h2 class="mb-2 text-base font-medium" style="color: #0369a1;">User Flow（Web Apps）</h2>
                     <p class="mt-1.5 text-xs text-neutral-500">
-                        画面ごとのモックアップ画像と説明を入力します（画面確認用レイアウト）。
+                        画面ごとのモックアップ画像と説明を入力します。
                     </p>
 
                     <div id="flow-list" class="mt-6 space-y-10">
@@ -348,6 +410,9 @@
                                             accept="image/*"
                                             class="mt-3 block w-full min-w-0 cursor-pointer border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-[0_2px_8px_rgba(0,0,0,0.04)] file:mr-3 file:border-0 file:bg-[#363636] file:px-3 file:py-1 file:text-xs file:font-medium file:text-white hover:file:bg-sky-700"
                                         >
+                                        @error("flows.$i.image")
+                                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
                                     </div>
 
                                     {{-- 右側：画面名と説明 --}}
@@ -364,6 +429,9 @@
                                                 placeholder="例：Top"
                                                 class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                                             >
+                                            @error("flows.$i.title")
+                                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
 
                                         <div class="min-w-0 pb-2">
@@ -376,6 +444,9 @@
                                                 rows="4"
                                                 class="mt-3 block w-full min-w-0 border border-neutral-200 bg-white px-3 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                                             >{{ old("flows.$i.description") }}</textarea>
+                                            @error("flows.$i.description")
+                                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
                                     </div>
                                 </div>

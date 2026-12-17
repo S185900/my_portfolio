@@ -1,4 +1,4 @@
-<!-- http://localhost/admin/preview-works  仮でこれで確認 -->
+<!-- http://localhost/admin/works -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -17,42 +17,14 @@
     <x-drawer-menu />
 
     @php
-        // 画面確認用の仮データ（DB連携後は Controller から $works を渡す想定）
-        $works = collect([
-            (object) [
-                'id' => 1,
-                'status' => 'published',
-                'title' => '01 / CHRONO SPAGHETTI',
-                'genre' => 'web-apps',
-                'genre_label' => 'Web Apps',
-                'type' => '個人開発',
-                'duration' => '2026/03/01-2026/07/15',
-                'updated_at' => '2026/12/10',
-                'thumbnail_name' => 'chrono-spaghetti-mock.png',
-            ],
-            (object) [
-                'id' => 2,
-                'status' => 'draft',
-                'title' => '02 / SEASONAL CAMPAIGN BANNER',
-                'genre' => 'banners',
-                'genre_label' => 'Banners',
-                'type' => '自主制作',
-                'duration' => '2026/11/01-2026/11/20',
-                'updated_at' => '2026/12/12',
-                'thumbnail_name' => 'banner-draft-02.png',
-            ],
-            (object) [
-                'id' => 3,
-                'status' => 'draft',
-                'title' => '03 / QUIET EVENING STUDY',
-                'genre' => 'illustrations',
-                'genre_label' => 'Illustrations',
-                'type' => '個人制作',
-                'duration' => '2026/12/01-進行中',
-                'updated_at' => '2026/12/13',
-                'thumbnail_name' => '',
-            ],
-        ]);
+        $worksCollection = collect($works ?? []);
+
+        $genreLabels = [
+            'web-apps' => 'Web Apps',
+            'banners' => 'Banners',
+            'illustrations' => 'Illustrations',
+            'others' => 'Others',
+        ];
     @endphp
 
     <main class="mx-auto w-full max-w-4xl flex-1 px-7 pt-4 pb-12 sm:pt-5">
@@ -63,7 +35,7 @@
                     Works Admin
                 </h1>
                 <span class="text-xs text-neutral-500">
-                    全 {{ $works->count() }} 件
+                    全 {{ $worksCollection->count() }} 件
                 </span>
             </div>
 
@@ -102,6 +74,17 @@
             </div>
         @endif
 
+        @if ($errors->any())
+            <div class="mt-6 border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-800">
+                <p class="font-medium">入力内容を確認してください（{{ $errors->count() }}件のエラー）：</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         {{-- ステータス絞り込みバー --}}
         <section class="mt-6 bg-white px-6 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:px-7">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -112,21 +95,21 @@
                         class="cursor-pointer border px-3 py-1.5 text-xs font-medium transition"
                         style="border-color: #0369a1; background-color: #0369a1; color: #ffffff;"
                     >
-                        All（{{ $works->count() }}）
+                        All（{{ $worksCollection->count() }}）
                     </button>
                     <button
                         type="button"
                         data-status-filter="draft"
                         class="cursor-pointer border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-neutral-800 hover:text-neutral-950"
                     >
-                        Draft（{{ $works->where('status', 'draft')->count() }}）
+                        Draft（{{ $worksCollection->where('status', 'draft')->count() }}）
                     </button>
                     <button
                         type="button"
                         data-status-filter="published"
                         class="cursor-pointer border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition hover:border-neutral-800 hover:text-neutral-950"
                     >
-                        Published（{{ $works->where('status', 'published')->count() }}）
+                        Published（{{ $worksCollection->where('status', 'published')->count() }}）
                     </button>
                 </div>
 
@@ -138,15 +121,39 @@
 
         {{-- 作品リスト --}}
         <div id="admin-works-list" class="mt-6 space-y-5">
-            @forelse ($works as $work)
+            @forelse ($worksCollection as $work)
                 @php
                     $isPublished = ($work->status ?? 'draft') === 'published';
                     $editUrl = Route::has('admin.works.edit')
-                        ? route('admin.works.edit', $work->id)
+                        ? route('admin.works.edit', $work)
                         : '#';
                     $destroyUrl = Route::has('admin.works.destroy')
-                        ? route('admin.works.destroy', $work->id)
+                        ? route('admin.works.destroy', $work)
                         : '#';
+
+                    $genreKey = (string) ($work->genre ?? '');
+                    $genreLabel = $work->genre_label ?? ($genreLabels[$genreKey] ?? strtoupper($genreKey));
+
+                    $imagePath = $work->list_image_path ?? $work->detail_image_path ?? '';
+                    $imageUrl = filled($imagePath)
+                        ? (\Illuminate\Support\Str::startsWith((string) $imagePath, ['http://', 'https://', '/'])
+                            ? (string) $imagePath
+                            : \Illuminate\Support\Facades\Storage::url((string) $imagePath))
+                        : null;
+                    $thumbnailName = filled($work->thumbnail_name ?? '')
+                        ? (string) $work->thumbnail_name
+                        : (filled($imagePath) ? basename((string) $imagePath) : '');
+
+                    $durationText = filled($work->duration ?? '')
+                        ? (string) $work->duration
+                        : '-';
+
+                    $updatedAtText = '-';
+                    if (! empty($work->updated_at)) {
+                        $updatedAtText = is_object($work->updated_at) && method_exists($work->updated_at, 'format')
+                            ? $work->updated_at->format('Y/m/d')
+                            : (string) $work->updated_at;
+                    }
                 @endphp
 
                 <article
@@ -160,9 +167,15 @@
                             href="{{ $editUrl }}"
                             class="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border border-neutral-200 bg-neutral-50 sm:col-span-4"
                         >
-                            @if (filled($work->thumbnail_name ?? ''))
+                            @if ($imageUrl)
+                                <img
+                                    src="{{ $imageUrl }}"
+                                    alt="{{ $work->title ?? '' }}"
+                                    class="h-full w-full object-cover"
+                                >
+                            @elseif (filled($thumbnailName))
                                 <span class="px-3 text-center text-[11px] text-neutral-500">
-                                    {{ $work->thumbnail_name }}
+                                    {{ $thumbnailName }}
                                 </span>
                             @else
                                 <span class="text-[11px] text-neutral-400">No Image</span>
@@ -180,12 +193,12 @@
                                     </span>
 
                                     <span class="text-xs font-medium" style="color: #0369a1;">
-                                        {{ $work->genre_label ?? strtoupper($work->genre ?? '') }}
+                                        {{ $genreLabel }}
                                     </span>
                                 </div>
 
                                 <span class="text-[11px] text-neutral-400">
-                                    更新：{{ $work->updated_at ?? '-' }}
+                                    更新：{{ $updatedAtText }}
                                 </span>
                             </div>
 
@@ -196,18 +209,18 @@
                                     onmouseover="this.style.color='#0369a1'"
                                     onmouseout="this.style.color=''"
                                 >
-                                    {{ $work->title }}
+                                    {{ $work->title ?? '' }}
                                 </a>
                             </h2>
 
                             <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-neutral-600">
                                 <div>
                                     <dt class="inline text-neutral-400">Type:</dt>
-                                    <dd class="inline text-neutral-700">{{ $work->type ?? '-' }}</dd>
+                                    <dd class="inline text-neutral-700">{{ filled($work->type ?? '') ? $work->type : '-' }}</dd>
                                 </div>
                                 <div>
                                     <dt class="inline text-neutral-400">Duration:</dt>
-                                    <dd class="inline text-neutral-700">{{ $work->duration ?? '-' }}</dd>
+                                    <dd class="inline text-neutral-700">{{ $durationText }}</dd>
                                 </div>
                             </dl>
 
@@ -226,14 +239,15 @@
                                 <form
                                     method="POST"
                                     action="{{ $destroyUrl }}"
-                                    onsubmit="return confirm('「{{ $work->title }}」を削除しますか？この操作は取り消せません。');"
+                                    data-delete-form
+                                    data-work-title="{{ $work->title ?? 'この作品' }}"
                                 >
                                     @csrf
                                     @method('DELETE')
                                     <button
                                         type="submit"
                                         class="inline-flex cursor-pointer items-center justify-center border border-neutral-200 bg-white p-2 text-neutral-500 transition duration-200 hover:border-red-300 hover:bg-red-50/60 hover:text-red-600"
-                                        aria-label="{{ $work->title }} を削除"
+                                        aria-label="{{ $work->title ?? '作品' }} を削除"
                                         title="削除"
                                     >
                                         <svg
@@ -317,6 +331,15 @@
                         const shouldShow = selected === 'all' || cardStatus === selected;
                         card.classList.toggle('hidden', !shouldShow);
                     });
+                });
+            });
+
+            document.querySelectorAll('[data-delete-form]').forEach((form) => {
+                form.addEventListener('submit', (event) => {
+                    const title = form.getAttribute('data-work-title') || 'この作品';
+                    if (!window.confirm(`「${title}」を削除しますか？この操作は取り消せません。`)) {
+                        event.preventDefault();
+                    }
                 });
             });
         });

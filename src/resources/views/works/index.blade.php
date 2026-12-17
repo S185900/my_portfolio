@@ -10,7 +10,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Lexend+Giga:wght@400&family=Noto+Sans+JP:wght@400&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
 </head>
 <body
     style="--bg-stone-img: url('{{ asset('images/background.jpg') }}');"
@@ -28,9 +27,9 @@
                 class="ml-auto w-[125%] max-w-none -translate-x-[6%] opacity-55 sm:w-[92%] sm:-translate-x-[14%] sm:opacity-60 md:w-[78%] md:-translate-x-[18%]"
             >
         </div>
+
         {{-- ヒーローセクション --}}
         <section class="relative overflow-hidden pt-10 pb-19 sm:pt-19 sm:pb-20">
-
             <div class="relative mx-auto max-w-4xl px-7">
                 {{-- 左上（上レイヤー z-20）：幅広ダークボックス＋右辺イエローライン --}}
                 <div class="relative z-20 w-[78%] border-r-[10px] border-[#F6FF00] bg-[#363636] px-7 py-10 text-white shadow-md sm:w-[66%] sm:px-19 sm:py-14">
@@ -104,7 +103,7 @@
 
             {{-- カード4枚グリッド（初期表示の見た目＋JSでの動的描画に対応） --}}
             <div id="works-grid" class="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-9">
-                <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <a href="javascript:void(0)" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
                     <div class="flex items-center justify-between px-6 py-4 text-sm text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
                         <span class="truncate font-normal">01 / 仮タイトル1</span>
@@ -112,7 +111,7 @@
                     </div>
                 </a>
 
-                <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <a href="javascript:void(0)" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
                     <div class="flex items-center justify-between px-6 py-4 text-sm text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
                         <span class="truncate font-normal">02 / 仮タイトル2</span>
@@ -120,7 +119,7 @@
                     </div>
                 </a>
 
-                <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <a href="javascript:void(0)" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
                     <div class="flex items-center justify-between px-6 py-4 text-sm text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
                         <span class="truncate font-normal">03 / 仮タイトル3</span>
@@ -128,7 +127,7 @@
                     </div>
                 </a>
 
-                <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                <a href="{{ url('/works/banners') }}" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                     <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
                     <div class="flex items-center justify-between px-6 py-4 text-sm font-normal text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
                         <span>View All Works</span>
@@ -184,24 +183,36 @@
     <x-footer />
 
     @php
-        $worksPayload = collect($works ?? [])->map(function ($work) {
-            $imagePath = $work->thumbnail_path ?? $work->list_image_path ?? null;
-            return [
-                'id' => $work->id,
-                'title' => $work->title,
-                'genre' => strtolower((string) $work->genre),
-                'image_url' => !empty($imagePath)
-                    ? asset('storage/' . $imagePath)
-                    : null,
-                'show_url' => route('works.show', $work),
-            ];
-        })->values();
+        $worksPayload = collect($works ?? [])
+            ->filter(function ($work) {
+                return ! isset($work->status) || $work->status === 'published';
+            })
+            ->map(function ($work) {
+                $imagePath = $work->thumbnail_path ?? $work->list_image_path ?? $work->detail_image_path ?? null;
+                $showUrl = Route::has('works.show')
+                    ? route('works.show', $work)
+                    : url('/works/' . $work->id);
+
+                return [
+                    'id' => $work->id,
+                    'title' => $work->title,
+                    'genre' => strtolower((string) $work->genre),
+                    'image_url' => ! empty($imagePath)
+                        ? (\Illuminate\Support\Str::startsWith((string) $imagePath, ['http://', 'https://', '/'])
+                            ? (string) $imagePath
+                            : asset('storage/' . ltrim((string) $imagePath, '/')))
+                        : null,
+                    'show_url' => $showUrl,
+                ];
+            })
+            ->values();
     @endphp
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const allWorks = @json($worksPayload);
-            const worksIndexUrl = @json(Route::has('works.index') ? route('works.index') : '#');
+            const worksGenreBaseUrl = @json(url('/works'));
+            const worksDetailBaseUrl = @json(url('/works'));
 
             const gridEl = document.getElementById('works-grid');
             const tabButtons = document.querySelectorAll('.genre-tab');
@@ -231,10 +242,20 @@
                     .replace(/"/g, '&quot;');
             }
 
+            function getGenreUrl(genre) {
+                return `${worksGenreBaseUrl.replace(/\/+$/, '')}/${encodeURIComponent(genre)}`;
+            }
+
+            function getDetailUrl(item) {
+                if (item.show_url) {
+                    return item.show_url;
+                }
+                return `${worksDetailBaseUrl.replace(/\/+$/, '')}/${encodeURIComponent(item.id)}`;
+            }
+
             function renderCards(activeGenre) {
                 const matched = allWorks.filter((w) => matchesGenre(w.genre, activeGenre)).slice(0, 3);
 
-                // DBに該当ジャンルがまだない場合でも仮カードの見た目を維持して表示
                 const fallbackTitles = ['仮タイトル1', '仮タイトル2', '仮タイトル3'];
                 const slots = [];
 
@@ -242,12 +263,13 @@
                     const item = matched[i];
                     const num = String(i + 1).padStart(2, '0');
                     if (item) {
+                        const detailHref = getDetailUrl(item);
                         const imgHtml = item.image_url
                             ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">`
                             : `<div class="flex h-full w-full items-center justify-center bg-[#d9d9d9] text-xs tracking-widest text-neutral-500">NO IMAGE</div>`;
 
                         slots.push(`
-                            <a href="${escapeHtml(item.show_url)}" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                            <a href="${escapeHtml(detailHref)}" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                                 <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]">
                                     ${imgHtml}
                                 </div>
@@ -259,7 +281,7 @@
                         `);
                     } else {
                         slots.push(`
-                            <a href="#" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
+                            <a href="javascript:void(0)" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
                                 <div class="aspect-[16/10] w-full overflow-hidden bg-[#d9d9d9]"></div>
                                 <div class="flex items-center justify-between px-6 py-4 text-sm text-neutral-700 sm:px-7 sm:py-5 sm:text-base">
                                     <span class="truncate font-normal">${num} / ${fallbackTitles[i]}</span>
@@ -270,9 +292,7 @@
                     }
                 }
 
-                const viewAllHref = worksIndexUrl !== '#'
-                    ? `${worksIndexUrl}?genre=${encodeURIComponent(activeGenre)}`
-                    : '#';
+                const viewAllHref = getGenreUrl(activeGenre);
 
                 slots.push(`
                     <a href="${escapeHtml(viewAllHref)}" class="group block bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
@@ -304,12 +324,14 @@
             });
 
             function openDrawer() {
+                if (!drawerEl) return;
                 drawerEl.classList.remove('hidden');
                 drawerEl.classList.add('flex');
                 drawerEl.setAttribute('aria-hidden', 'false');
             }
 
             function closeDrawer() {
+                if (!drawerEl) return;
                 drawerEl.classList.add('hidden');
                 drawerEl.classList.remove('flex');
                 drawerEl.setAttribute('aria-hidden', 'true');
@@ -317,6 +339,18 @@
 
             openBtn?.addEventListener('click', openDrawer);
             closeBtn?.addEventListener('click', closeDrawer);
+
+            drawerEl?.addEventListener('click', (e) => {
+                if (e.target === drawerEl) {
+                    closeDrawer();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && drawerEl && !drawerEl.classList.contains('hidden')) {
+                    closeDrawer();
+                }
+            });
 
             // トップページ上での操作時はページ遷移せずタブ切り替え＋スクロール
             menuGenreButtons.forEach((btn) => {

@@ -1,4 +1,4 @@
-<!-- http://localhost/admin/preview-edit  仮でこれで確認 -->
+<!-- http://localhost/admin/works/{work}/edit -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -17,52 +17,47 @@
     <x-drawer-menu />
 
     @php
-        // 画面確認用フラグ（true にすると Web Apps 向け項目を表示 / false で通常ジャンル向け表示）
-        $isWebApp = true;
         $maxFlowCount = 6;
 
-        // 画面確認用の仮データ
-        $work = (object) [
-            'id' => 1,
-            'status' => 'draft', // 'draft' or 'published'
-            'title' => '01 / CHRONO SPAGHETTI',
-            'genre' => $isWebApp ? 'web-apps' : 'banners',
-            'about' => 'SF映画・ドラマの視聴記録と感想を整理できるWebアプリケーションですSF映画・ドラマの視聴記録と感想を整理できるWebアプリケーションです。',
-            'point' => '時系列や作品ごとのメモを一覧しやすくし、後で見返しやすい構成にしました。時系列や作品ごとのメモを一覧しやすくし、後で見返しやすい構成にしました。時系列や作品ごとのメモを一覧しやすくし、後で見返しやすい構成にしました。時系列や作品ごとのメモを一覧しやすくし、後で見返しやすい構成にしました。',
-            'target' => 'SF作品やドラマを継続して視聴・記録したいユーザー',
-            'purpose' => '観た作品の記録や感想を迷わず残し、自分の視聴ログとして蓄積すること。',
-            'thumbnail_name' => 'chrono-spaghetti-mock.png',
-            'information_architecture' => 'トップ一覧から作品詳細・視聴ログ追加へスムーズに遷移できる情報設計としました。',
-            'design' => '余白を活かしたモノトーン基調にアクセントカラーを効かせ、情報同士のまとまりを分かりやすく整理しています。',
-            'type' => '個人開発',
-            'duration' => '2026/03/01-2026/07/15',
-            'tools' => 'Figma, Photoshop, VS Code',
-            'url' => 'https://example.com/chrono-spaghetti',
-            'github_url' => 'https://github.com/example/chrono-spaghetti',
-            'tech_stack' => 'Laravel, PHP, Tailwind CSS',
-            'flows' => [
-                1 => [
-                    'image_name' => 'flow-01-top.png',
-                    'title' => 'Top',
-                    'description' => '登録済みの作品カードを一覧表示し、ジャンルや状態を確認できる画面です。',
-                ],
-                2 => [
-                    'image_name' => 'flow-02-detail.png',
-                    'title' => 'Detail',
-                    'description' => '作品の概要や視聴メモ、関連情報をまとめて確認できる詳細画面です。',
-                ],
-                3 => [
-                    'image_name' => '',
-                    'title' => '',
-                    'description' => '',
-                ],
-            ],
-        ];
+        $currentGenre = old('genre', $work->genre ?? 'banners');
+        $isWebApp = $currentGenre === 'web-apps';
+
+        $thumbnailPath = $work->list_image_path ?? $work->detail_image_path ?? '';
+        $thumbnailName = $thumbnailPath !== '' ? basename($thumbnailPath) : '';
+
+        $durationValue = old('duration', $work->duration ?? '');
+
+        $toolsValue = old('tools');
+        if ($toolsValue === null) {
+            $toolsValue = is_array($work->tools ?? null)
+                ? implode(', ', $work->tools)
+                : (string) ($work->tools ?? '');
+        }
+
+        $techStackValue = old('tech_stack');
+        if ($techStackValue === null) {
+            $techStackValue = is_array($work->tech_stack ?? null)
+                ? implode(', ', $work->tech_stack)
+                : (string) ($work->tech_stack ?? '');
+        }
+
+        $existingFlows = [];
+        if (isset($work->flows)) {
+            $flowIndex = 1;
+            foreach ($work->flows as $flow) {
+                $existingFlows[$flowIndex] = [
+                    'image_name' => filled($flow->image_path ?? null) ? basename((string) $flow->image_path) : '',
+                    'title' => (string) ($flow->page_title ?? $flow->title ?? ''),
+                    'description' => (string) ($flow->description ?? ''),
+                ];
+                $flowIndex++;
+            }
+        }
 
         // 既存データまたは入力値がある Flow 数を初期表示数にする（最低3件）
         $populatedFlowCount = 3;
         for ($i = 1; $i <= $maxFlowCount; $i++) {
-            $flow = $work->flows[$i] ?? [];
+            $flow = $existingFlows[$i] ?? [];
             $hasValue = filled(old("flows.$i.title", $flow['title'] ?? ''))
                 || filled(old("flows.$i.description", $flow['description'] ?? ''))
                 || filled($flow['image_name'] ?? '');
@@ -116,16 +111,27 @@
             </div>
         </div>
 
+        @if (session('status'))
+            <div class="mt-6 border border-sky-300 bg-sky-50/80 px-4 py-3 text-xs text-sky-900">
+                {{ session('status') }}
+            </div>
+        @endif
+
         @if ($errors->any())
-            <div class="mt-6 border border-red-200 bg-red-50/70 px-4 py-3 text-xs text-red-700">
-                <p>{{ $errors->first() }}</p>
+            <div class="mt-6 border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-800">
+                <p class="font-medium">入力内容を確認してください（{{ $errors->count() }}件のエラー）：</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
         <form
             id="work-edit-form"
             method="POST"
-            action="{{ Route::has('admin.works.update') ? route('admin.works.update', $work->id) : '#' }}"
+            action="{{ Route::has('admin.works.update') ? route('admin.works.update', $work) : '#' }}"
             enctype="multipart/form-data"
             class="mt-6 space-y-6"
         >
@@ -145,10 +151,13 @@
                             id="title"
                             name="title"
                             type="text"
-                            value="{{ old('title', $work->title) }}"
+                            value="{{ old('title', $work->title ?? '') }}"
                             placeholder="例：01 / 作品タイトル"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
+                        @error('title')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="min-w-0 sm:col-span-4">
@@ -160,11 +169,14 @@
                             name="genre"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
-                            <option value="web-apps" @selected(old('genre', $work->genre) === 'web-apps')>Web Apps</option>
-                            <option value="banners" @selected(old('genre', $work->genre) === 'banners')>Banners</option>
-                            <option value="illustrations" @selected(old('genre', $work->genre) === 'illustrations')>Illustrations</option>
-                            <option value="others" @selected(old('genre', $work->genre) === 'others')>Others</option>
+                            <option value="web-apps" @selected($currentGenre === 'web-apps')>Web Apps</option>
+                            <option value="banners" @selected($currentGenre === 'banners')>Banners</option>
+                            <option value="illustrations" @selected($currentGenre === 'illustrations')>Illustrations</option>
+                            <option value="others" @selected($currentGenre === 'others')>Others</option>
                         </select>
+                        @error('genre')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -178,7 +190,10 @@
                             name="about"
                             rows="2"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                        >{{ old('about', $work->about) }}</textarea>
+                        >{{ old('about', $work->about ?? '') }}</textarea>
+                        @error('about')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="min-w-0">
@@ -190,7 +205,10 @@
                             name="point"
                             rows="3"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                        >{{ old('point', $work->point) }}</textarea>
+                        >{{ old('point', $work->point ?? '') }}</textarea>
+                        @error('point')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -203,7 +221,10 @@
                                 name="target"
                                 rows="2"
                                 class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                            >{{ old('target', $work->target) }}</textarea>
+                            >{{ old('target', $work->target ?? '') }}</textarea>
+                            @error('target')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="min-w-0">
@@ -215,7 +236,10 @@
                                 name="purpose"
                                 rows="2"
                                 class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                            >{{ old('purpose', $work->purpose) }}</textarea>
+                            >{{ old('purpose', $work->purpose ?? '') }}</textarea>
+                            @error('purpose')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -228,9 +252,9 @@
                     モックアップ加工済みの画像（4:3 比率推奨）を選択してください。変更しない場合はそのままで構いません。
                 </p>
 
-                @if (filled($work->thumbnail_name ?? ''))
+                @if (filled($thumbnailName))
                     <p class="mt-2.5 text-xs text-neutral-600">
-                        現在の画像：<span class="font-medium text-neutral-800">{{ $work->thumbnail_name }}</span>
+                        現在の画像：<span class="font-medium text-neutral-800">{{ $thumbnailName }}</span>
                     </p>
                 @endif
 
@@ -242,6 +266,9 @@
                         accept="image/*"
                         class="block w-full min-w-0 cursor-pointer border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-700 shadow-[0_2px_8px_rgba(0,0,0,0.04)] file:mr-4 file:border-0 file:bg-[#363636] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-sky-700 sm:text-[13px]"
                     >
+                    @error('thumbnail')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </section>
 
@@ -256,7 +283,10 @@
                         name="information_architecture"
                         rows="6"
                         class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                    >{{ old('information_architecture', $work->information_architecture) }}</textarea>
+                    >{{ old('information_architecture', $work->information_architecture ?? '') }}</textarea>
+                    @error('information_architecture')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="min-w-0 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:p-7">
@@ -268,7 +298,10 @@
                         name="design"
                         rows="6"
                         class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                    >{{ old('design', $work->design) }}</textarea>
+                    >{{ old('design', $work->design ?? '') }}</textarea>
+                    @error('design')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </section>
 
@@ -283,10 +316,13 @@
                             id="type"
                             name="type"
                             type="text"
-                            value="{{ old('type', $work->type) }}"
+                            value="{{ old('type', $work->type ?? '') }}"
                             placeholder="例：自主制作（授業課題）"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
+                        @error('type')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div class="min-w-0">
@@ -297,10 +333,13 @@
                             id="duration"
                             name="duration"
                             type="text"
-                            value="{{ old('duration', $work->duration) }}"
+                            value="{{ $durationValue }}"
                             placeholder="例：2025/11/09-2025/12/20"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                         >
+                        @error('duration')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
@@ -316,7 +355,13 @@
                         name="tools"
                         rows="4"
                         class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                    >{{ old('tools', $work->tools) }}</textarea>
+                    >{{ $toolsValue }}</textarea>
+                    @error('tools')
+                        <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
+                    @error('tools.*')
+                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </section>
 
@@ -331,11 +376,14 @@
                             <input
                                 id="url"
                                 name="url"
-                                type="url"
-                                value="{{ old('url', $work->url) }}"
+                                type="text"
+                                value="{{ old('url', $work->url ?? '') }}"
                                 placeholder="https://..."
                                 class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                             >
+                            @error('url')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="min-w-0">
@@ -345,11 +393,14 @@
                             <input
                                 id="github_url"
                                 name="github_url"
-                                type="url"
-                                value="{{ old('github_url', $work->github_url) }}"
+                                type="text"
+                                value="{{ old('github_url', $work->github_url ?? '') }}"
                                 placeholder="https://github.com/..."
                                 class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                             >
+                            @error('github_url')
+                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 
@@ -365,20 +416,26 @@
                             name="tech_stack"
                             rows="4"
                             class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3.5 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
-                        >{{ old('tech_stack', $work->tech_stack) }}</textarea>
+                        >{{ $techStackValue }}</textarea>
+                        @error('tech_stack')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
+                        @error('tech_stack.*')
+                            <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </section>
 
                 <section class="bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.08)] sm:p-7">
                     <h2 class="mb-2 text-base font-medium" style="color: #0369a1;">User Flow（Web Apps）</h2>
                     <p class="mt-1.5 text-xs text-neutral-500">
-                        画面ごとのモックアップ画像と説明を入力します（画面確認用レイアウト）。
+                        画面ごとのモックアップ画像と説明を入力します。
                     </p>
 
                     <div id="flow-list" class="mt-6 space-y-10">
                         @for ($i = 1; $i <= $maxFlowCount; $i++)
                             @php
-                                $flow = $work->flows[$i] ?? [];
+                                $flow = $existingFlows[$i] ?? [];
                                 $flowTitle = old("flows.$i.title", $flow['title'] ?? '');
                                 $flowDescription = old("flows.$i.description", $flow['description'] ?? '');
                                 $flowImageName = $flow['image_name'] ?? '';
@@ -440,6 +497,9 @@
                                             accept="image/*"
                                             class="mt-2.5 block w-full min-w-0 cursor-pointer border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-700 shadow-[0_2px_8px_rgba(0,0,0,0.04)] file:mr-3 file:border-0 file:bg-[#363636] file:px-3 file:py-1 file:text-xs file:font-medium file:text-white hover:file:bg-sky-700"
                                         >
+                                        @error("flows.$i.image")
+                                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                        @enderror
                                     </div>
 
                                     {{-- 右側：画面名と説明 --}}
@@ -456,6 +516,9 @@
                                                 placeholder="例：Top"
                                                 class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                                             >
+                                            @error("flows.$i.title")
+                                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
 
                                         <div class="min-w-0 pb-2">
@@ -468,6 +531,9 @@
                                                 rows="4"
                                                 class="mt-2.5 block w-full min-w-0 border border-neutral-200 bg-white px-3 py-2 text-xs leading-relaxed text-neutral-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition focus:border-neutral-800 focus:outline-none sm:text-[13px]"
                                             >{{ $flowDescription }}</textarea>
+                                            @error("flows.$i.description")
+                                                <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                                            @enderror
                                         </div>
                                     </div>
                                 </div>
@@ -492,7 +558,7 @@
         <form
             id="work-delete-form"
             method="POST"
-            action="{{ Route::has('admin.works.destroy') ? route('admin.works.destroy', $work->id) : '#' }}"
+            action="{{ Route::has('admin.works.destroy') ? route('admin.works.destroy', $work) : '#' }}"
             class="hidden"
         >
             @csrf

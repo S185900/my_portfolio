@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('work_id')
                 ->constrained('works')
                 ->cascadeOnDelete();
-            $table->string('page_title');
+            $table->string('page_title')->nullable();
             $table->text('description')->nullable();
             $table->string('image_path')->nullable();
             $table->integer('sort_order')->default(0);
