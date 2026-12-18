@@ -219,7 +219,6 @@
             const drawerEl = document.getElementById('drawer-menu');
             const openBtn = document.getElementById('drawer-open');
             const closeBtn = document.getElementById('drawer-close');
-            const menuGenreButtons = document.querySelectorAll('.drawer-genre-btn');
 
             const genreAliases = {
                 'banners': ['banners', 'banner', 'バナー'],
@@ -350,19 +349,6 @@
                 if (e.key === 'Escape' && drawerEl && !drawerEl.classList.contains('hidden')) {
                     closeDrawer();
                 }
-            });
-
-            // トップページ上での操作時はページ遷移せずタブ切り替え＋スクロール
-            menuGenreButtons.forEach((btn) => {
-                btn.addEventListener('click', (e) => {
-                    const genre = btn.dataset.menuGenre;
-                    if (genre && document.getElementById('works-tabs')) {
-                        e.preventDefault();
-                        setActiveGenre(genre);
-                        closeDrawer();
-                        document.getElementById('works-tabs')?.scrollIntoView({ behavior: 'smooth' });
-                    }
-                });
             });
 
             setActiveGenre('banners');

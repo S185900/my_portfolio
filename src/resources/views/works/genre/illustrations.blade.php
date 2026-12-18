@@ -21,205 +21,83 @@
         </h1>
 
         <div class="mt-9 space-y-10 sm:mt-11 sm:space-y-12">
-            {{-- 01 --}}
-            <article class="group grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-start sm:gap-8">
-                <a
-                    href="#"
-                    class="relative block aspect-[4/3] w-full overflow-hidden bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] sm:col-span-7"
-                >
-                    <span
-                        class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 bg-[#363636] px-4 py-2 text-xs font-medium tracking-wide text-white opacity-0 shadow-xs transition duration-200 group-hover:opacity-100 sm:text-sm"
+            @forelse ($works ?? [] as $index =>$work)
+                @php
+                    $number = str_pad($index + 1, 2, '0', STR_PAD_LEFT);$detailUrl = Route::has('works.show')
+                        ? route('works.show', $work)
+                        : url('/works/' . $work->id);
+
+                    // 画像パスの取得（プロジェクトのカラム名に合わせて調整してください）
+                    $rawImage =$work->thumbnail_path
+                        ?? $work->list_image_path
+                        ?? $work->image_path
+                        ?? $work->main_image_path
+                        ?? null;
+
+                    $imageUrl = null;
+                    if (!empty($rawImage)) {
+                        if (\Illuminate\Support\Str::startsWith($rawImage, ['http://', 'https://', '/'])) {
+                            $imageUrl =$rawImage;
+                        } else {
+                            $imageUrl = \Illuminate\Support\Facades\Storage::disk('public')->url(ltrim($rawImage, '/'));
+                        }
+                    }
+                @endphp
+
+                <article class="group grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-start sm:gap-8">
+                    <a
+                        href="{{ $detailUrl }}"
+                        class="relative block aspect-[4/3] w-full overflow-hidden bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] sm:col-span-7"
                     >
-                        <span>Detail</span>
-                        <span aria-hidden="true">&nearr;</span>
-                    </span>
-                </a>
+                        @if ($imageUrl)
+                            <img
+                                src="{{ $imageUrl }}"
+                                alt="{{ $work->title ?? '' }}"
+                                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            >
+                        @endif
 
-                <div class="pt-0.5 sm:col-span-5 sm:pt-1">
-                    <h2 class="text-base font-normal text-neutral-800 sm:text-lg">
-                        <a href="#" class="border-b border-neutral-500 pb-0.5 transition hover:opacity-70">
-                            01 / 作品タイトル
-                        </a>
-                    </h2>
+                        <span
+                            class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 bg-[#363636] px-4 py-2 text-xs font-medium tracking-wide text-white opacity-0 shadow-xs transition duration-200 group-hover:opacity-100 sm:text-sm"
+                        >
+                            <span>Detail</span>
+                            <span aria-hidden="true">&nearr;</span>
+                        </span>
+                    </a>
 
-                    <dl class="mt-4 space-y-3 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
-                        <div>
-                            <dt class="text-neutral-500">Type</dt>
-                            <dd class="mt-0.5 text-neutral-800">自主制作（授業課題）</dd>
-                        </div>
+                    <div class="pt-0.5 sm:col-span-5 sm:pt-1">
+                        <h2 class="text-base font-normal text-neutral-800 sm:text-lg">
+                            <a
+                                href="{{ $detailUrl }}"
+                                class="border-b border-neutral-500 pb-0.5 transition hover:opacity-70"
+                            >
+                                {{ $number }} / {{$work->title }}
+                            </a>
+                        </h2>
 
-                        <div>
-                            <dt class="text-neutral-500">Duration</dt>
-                            <dd class="mt-0.5 text-neutral-800">2025/11/09-2025/12/20</dd>
-                        </div>
+                        <dl class="mt-4 space-y-3 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
+                            <div>
+                                <dt class="text-neutral-500">Type</dt>
+                                <dd class="mt-0.5 text-neutral-800">{{ $work->type ?? '-' }}</dd>
+                            </div>
 
-                        <div>
-                            <dt class="text-neutral-500">Tool</dt>
-                            <dd class="mt-0.5 text-neutral-800">Photoshop, Procreate</dd>
-                        </div>
-                    </dl>
-                </div>
-            </article>
+                            <div>
+                                <dt class="text-neutral-500">Duration</dt>
+                                <dd class="mt-0.5 text-neutral-800">{{ $work->duration ?? '-' }}</dd>
+                            </div>
 
-            {{-- 02 --}}
-            <article class="group grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-start sm:gap-8">
-                <a
-                    href="#"
-                    class="relative block aspect-[4/3] w-full overflow-hidden bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] sm:col-span-7"
-                >
-                    <span
-                        class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 bg-[#363636] px-4 py-2 text-xs font-medium tracking-wide text-white opacity-0 shadow-xs transition duration-200 group-hover:opacity-100 sm:text-sm"
-                    >
-                        <span>Detail</span>
-                        <span aria-hidden="true">&nearr;</span>
-                    </span>
-                </a>
-
-                <div class="pt-0.5 sm:col-span-5 sm:pt-1">
-                    <h2 class="text-base font-normal text-neutral-800 sm:text-lg">
-                        <a href="#" class="border-b border-neutral-500 pb-0.5 transition hover:opacity-70">
-                            02 / 作品タイトル
-                        </a>
-                    </h2>
-
-                    <dl class="mt-4 space-y-3 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
-                        <div>
-                            <dt class="text-neutral-500">Type</dt>
-                            <dd class="mt-0.5 text-neutral-800">自主制作（授業課題）</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Duration</dt>
-                            <dd class="mt-0.5 text-neutral-800">2025/11/09-2025/12/20</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Tool</dt>
-                            <dd class="mt-0.5 text-neutral-800">Photoshop</dd>
-                        </div>
-                    </dl>
-                </div>
-            </article>
-
-            {{-- 03 --}}
-            <article class="group grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-start sm:gap-8">
-                <a
-                    href="#"
-                    class="relative block aspect-[4/3] w-full overflow-hidden bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] sm:col-span-7"
-                >
-                    <span
-                        class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 bg-[#363636] px-4 py-2 text-xs font-medium tracking-wide text-white opacity-0 shadow-xs transition duration-200 group-hover:opacity-100 sm:text-sm"
-                    >
-                        <span>Detail</span>
-                        <span aria-hidden="true">&nearr;</span>
-                    </span>
-                </a>
-
-                <div class="pt-0.5 sm:col-span-5 sm:pt-1">
-                    <h2 class="text-base font-normal text-neutral-800 sm:text-lg">
-                        <a href="#" class="border-b border-neutral-500 pb-0.5 transition hover:opacity-70">
-                            03 / 作品タイトル
-                        </a>
-                    </h2>
-
-                    <dl class="mt-4 space-y-3 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
-                        <div>
-                            <dt class="text-neutral-500">Type</dt>
-                            <dd class="mt-0.5 text-neutral-800">自主制作（授業課題）</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Duration</dt>
-                            <dd class="mt-0.5 text-neutral-800">2025/11/09-2025/12/20</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Tool</dt>
-                            <dd class="mt-0.5 text-neutral-800">Photoshop</dd>
-                        </div>
-                    </dl>
-                </div>
-            </article>
-
-            {{-- 04 --}}
-            <article class="group grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-start sm:gap-8">
-                <a
-                    href="#"
-                    class="relative block aspect-[4/3] w-full overflow-hidden bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] sm:col-span-7"
-                >
-                    <span
-                        class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 bg-[#363636] px-4 py-2 text-xs font-medium tracking-wide text-white opacity-0 shadow-xs transition duration-200 group-hover:opacity-100 sm:text-sm"
-                    >
-                        <span>Detail</span>
-                        <span aria-hidden="true">&nearr;</span>
-                    </span>
-                </a>
-
-                <div class="pt-0.5 sm:col-span-5 sm:pt-1">
-                    <h2 class="text-base font-normal text-neutral-800 sm:text-lg">
-                        <a href="#" class="border-b border-neutral-500 pb-0.5 transition hover:opacity-70">
-                            04 / 作品タイトル
-                        </a>
-                    </h2>
-
-                    <dl class="mt-4 space-y-3 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
-                        <div>
-                            <dt class="text-neutral-500">Type</dt>
-                            <dd class="mt-0.5 text-neutral-800">自主制作</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Duration</dt>
-                            <dd class="mt-0.5 text-neutral-800">2026/01/10-2026/02/05</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Tool</dt>
-                            <dd class="mt-0.5 text-neutral-800">Photoshop, Figma</dd>
-                        </div>
-                    </dl>
-                </div>
-            </article>
-
-            {{-- 05 --}}
-            <article class="group grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-start sm:gap-8">
-                <a
-                    href="#"
-                    class="relative block aspect-[4/3] w-full overflow-hidden bg-white shadow-[0_2px_12px_rgba(0,0,0,0.08)] transition duration-200 hover:shadow-[0_6px_20px_rgba(0,0,0,0.12)] sm:col-span-7"
-                >
-                    <span
-                        class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 bg-[#363636] px-4 py-2 text-xs font-medium tracking-wide text-white opacity-0 shadow-xs transition duration-200 group-hover:opacity-100 sm:text-sm"
-                    >
-                        <span>Detail</span>
-                        <span aria-hidden="true">&nearr;</span>
-                    </span>
-                </a>
-
-                <div class="pt-0.5 sm:col-span-5 sm:pt-1">
-                    <h2 class="text-base font-normal text-neutral-800 sm:text-lg">
-                        <a href="#" class="border-b border-neutral-500 pb-0.5 transition hover:opacity-70">
-                            05 / 作品タイトル
-                        </a>
-                    </h2>
-
-                    <dl class="mt-4 space-y-3 text-xs leading-relaxed text-neutral-700 sm:text-[13px]">
-                        <div>
-                            <dt class="text-neutral-500">Type</dt>
-                            <dd class="mt-0.5 text-neutral-800">自主制作</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Duration</dt>
-                            <dd class="mt-0.5 text-neutral-800">2026/03/01-2026/03/25</dd>
-                        </div>
-
-                        <div>
-                            <dt class="text-neutral-500">Tool</dt>
-                            <dd class="mt-0.5 text-neutral-800">Photoshop</dd>
-                        </div>
-                    </dl>
-                </div>
-            </article>
+                            <div>
+                                <dt class="text-neutral-500">Tool</dt>
+                                <dd class="mt-0.5 text-neutral-800">{{ $work->tool ?? '-' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </article>
+            @empty
+                <p class="text-sm text-neutral-500">
+                    まだ作品が登録されていません。
+                </p>
+            @endforelse
         </div>
     </main>
 

@@ -22,7 +22,7 @@
             <ul class="space-y-3 text-3xl font-bold tracking-tight sm:text-4xl">
                 <li>
                     <a
-                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'banners']) : '#' }}"
+                        href="{{ Route::has('works.banners') ? route('works.banners') : '#' }}"
                         data-menu-genre="banners"
                         class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
                     >
@@ -31,7 +31,7 @@
                 </li>
                 <li>
                     <a
-                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'illustrations']) : '#' }}"
+                        href="{{ Route::has('works.illustrations') ? route('works.illustrations') : '#' }}"
                         data-menu-genre="illustrations"
                         class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
                     >
@@ -40,7 +40,7 @@
                 </li>
                 <li>
                     <a
-                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'web-apps']) : '#' }}"
+                        href="{{ Route::has('works.web-apps') ? route('works.web-apps') : '#' }}"
                         data-menu-genre="web-apps"
                         class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
                     >
@@ -49,7 +49,7 @@
                 </li>
                 <li>
                     <a
-                        href="{{ Route::has('works.index') ? route('works.index', ['genre' => 'others']) : '#' }}"
+                        href="{{ Route::has('works.others') ? route('works.others') : '#' }}"
                         data-menu-genre="others"
                         class="drawer-genre-btn block text-left transition hover:text-[#F6FF00]"
                     >
